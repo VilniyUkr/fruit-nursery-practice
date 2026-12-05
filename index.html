@@ -159,6 +159,10 @@
                 border: 1px solid #94a3b8 !important;
                 border-radius: 6px !important;
             }
+            /* Виключаємо довідкову Таблицю 1 із друку */
+            #tabContent1 {
+                display: none !important;
+            }
             h2, h3, h4 {
                 page-break-after: avoid !important;
                 break-after: avoid !important;
@@ -316,6 +320,9 @@
 
                     <!-- Кнопки дій -->
                     <div class="flex flex-wrap items-center gap-1.5">
+                        <a href="https://sops.gov.ua/derzavnij-reestr" target="_blank" rel="noopener noreferrer" title="Відкрити офіційний Державний реєстр сортів рослин, придатних для поширення в Україні (УІЕСР)" class="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm transition flex items-center gap-1">
+                            <span>📖 Реєстр сортів</span>
+                        </a>
                         <button onclick="loadReferenceExample()" title="Завантажити повний еталонний розрахунок за методичкою" class="px-2.5 py-1.5 bg-navy-800 hover:bg-navy-700 text-blue-100 rounded-lg text-xs font-medium border border-navy-600/60 transition flex items-center gap-1">
                             <span>📋 Еталон</span>
                         </button>
@@ -340,7 +347,7 @@
             </div>
         </div>
 
-        <!-- Панель контролю для режиму тренажера (з'являється лише в режимі тренажера) -->
+        <!-- Панель контролю для режиму тренажера -->
         <div id="trainerBanner" class="hidden bg-gold-50 border-b border-gold-300 text-navy-950 px-4 py-2.5">
             <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-sm">
@@ -388,7 +395,6 @@
                 <h2 class="text-sm sm:text-base font-bold uppercase tracking-wider flex items-center gap-2 text-gold-300">
                     <span>📋 Картка індивідуального розрахункового завдання</span>
                 </h2>
-                <!-- Перемикач типу господарства -->
                 <div class="flex items-center gap-2 no-print">
                     <span class="text-xs text-blue-200">Тип завдання:</span>
                     <select id="farmTypeSelect" onchange="handleFarmTypeChange()" class="bg-navy-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-gold-500/40 focus:outline-none focus:border-gold-400">
@@ -425,7 +431,7 @@
                     <input type="date" id="dueDate" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:border-navy-800 focus:outline-none">
                 </div>
 
-                <!-- Блок налаштування монопородного саду (показується коли обрано mono) -->
+                <!-- Блок налаштування монопородного саду -->
                 <div id="monoCultureControls" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gold-50/90 p-3 rounded-xl border border-gold-300">
                     <div>
                         <label class="block text-xs font-bold text-navy-900 uppercase mb-1">Обрана культура саду</label>
@@ -447,7 +453,7 @@
                     </div>
                 </div>
 
-                <!-- Зведений індикатор по господарству (показується у багатопорідному режимі) -->
+                <!-- Зведений індикатор по господарству -->
                 <div id="multiSummaryBox" class="sm:col-span-2 bg-gradient-to-r from-navy-50 to-gold-50/70 p-3 rounded-xl border border-gold-300/80 flex items-center justify-between">
                     <div>
                         <span class="block text-xs font-semibold text-navy-800 uppercase">Загальна площа закладання саду:</span>
@@ -455,13 +461,13 @@
                     </div>
                     <div class="text-right">
                         <span class="block text-xs font-semibold text-gold-800 uppercase">Загальна площа розсадника:</span>
-                        <span id="summaryNurseryArea" class="text-xl font-extrabold text-gold-700">7,3230 га</span>
+                        <span id="summaryNurseryArea" class="text-xl font-extrabold text-gold-700">0,0000 га</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Панель оперативних KPI-показників (видима у всіх режимах господарства) -->
-            <div class="px-5 pb-4 pt-1 grid grid-cols-2 lg:grid-cols-4 gap-3 border-t border-slate-100 bg-slate-50/60">
+            <!-- Панель оперативних KPI-показників -->
+            <div class="px-5 pb-4 pt-1 grid grid-cols-2 lg:grid-cols-4 gap-3 border-t border-slate-100 bg-slate-50/60 print-grid-2">
                 <div class="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/90 flex flex-col justify-between">
                     <span class="text-[11px] font-semibold text-slate-500 uppercase">Площа саду</span>
                     <span id="kpiOrchardArea" class="text-base sm:text-lg font-extrabold text-navy-950">24,00 га</span>
@@ -483,7 +489,86 @@
                 </div>
             </div>
         </section>
-                <div class="flex items-center gap-2 no-print">
+
+        <!-- НАВІГАЦІЯ ПО ВКЛАДКАХ (ТАБЛИЦІ 1–6 + ВІЗУАЛІЗАЦІЯ) -->
+        <nav class="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap gap-1.5 no-print" aria-label="Навігація по таблицях практикуму">
+            <button id="tabBtn1" onclick="switchTab(1)" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-navy-800 text-gold-300 shadow-sm border border-gold-500/30">
+                1. Довідник підщеп
+            </button>
+            <button id="tabBtn2" onclick="switchTab(2)" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-navy-50 hover:text-navy-900 transition-all">
+                2. Саджанці та підщепи
+            </button>
+            <button id="tabBtn3" onclick="switchTab(3)" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-navy-50 hover:text-navy-900 transition-all">
+                3. Площі полів і насіння
+            </button>
+            <button id="tabBtn4" onclick="switchTab(4)" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-navy-50 hover:text-navy-900 transition-all">
+                4. Окулірування
+            </button>
+            <button id="tabBtn5" onclick="switchTab(5)" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-navy-50 hover:text-navy-900 transition-all">
+                5. Матеріали та інвентар
+            </button>
+            <button id="tabBtn6" onclick="switchTab(6)" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-navy-50 hover:text-navy-900 transition-all">
+                6. Баланс території
+            </button>
+            <button id="tabBtn7" onclick="switchTab(7)" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-navy-50 hover:text-navy-900 transition-all">
+                7. Візуалізація і схеми
+            </button>
+        </nav>
+
+        <!-- ===================================================================== -->
+        <!-- ТАБЛИЦЯ 1. ХАРАКТЕРИСТИКА ОСНОВНИХ І ПЕРСПЕКТИВНИХ ПІДЩЕП -->
+        <!-- ===================================================================== -->
+        <section id="tabContent1" class="tab-content bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 bg-gold-50/40 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-navy-950">Таблиця 1. Характеристика основних і перспективних підщеп плодових культур</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Довідкові дані щодо сили росту, способів розмноження, сумісності та виходу стандартних підщеп</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <input type="text" id="rootstockSearch" oninput="renderTable1()" placeholder="🔍 Пошук культури або підщепи..." class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs focus:border-navy-800 focus:outline-none w-52">
+                    <select id="rootstockVigorFilter" onchange="renderTable1()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-700 focus:border-navy-800 focus:outline-none">
+                        <option value="all">Усі за силою росту</option>
+                        <option value="Карликова">Карликові</option>
+                        <option value="Напівкарликова">Напівкарликові</option>
+                        <option value="Середньоросла">Середньорослі</option>
+                        <option value="Сильноросла">Сильнорослі</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
+                            <th class="py-3 px-4 border-r border-navy-800">Категорія та назва підщепи</th>
+                            <th class="py-3 px-4 border-r border-navy-800">Сила росту</th>
+                            <th class="py-3 px-4 border-r border-navy-800">Спосіб розмноження</th>
+                            <th class="py-3 px-4 border-r border-navy-800">Сумісність із сортами</th>
+                            <th class="py-3 px-4 border-r border-navy-800">Стійкість до хвороб і шкідників</th>
+                            <th class="py-3 px-4 text-right text-gold-300">Вихід, тис. шт./га</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table1Body" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                        <!-- Генерується JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ТАБЛИЦЯ 2. РОЗРАХУНОК ПОТРЕБИ В САДЖАНЦЯХ, ПІДЩЕПАХ ТА ЖИВЦЯХ -->
+        <!-- ===================================================================== -->
+        <section id="tabContent2" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 bg-gold-50/40 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-navy-950">Таблиця 2. Розрахунок потреби в саджанцях, підщепах та живцях для закладання саду</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Редагуйте площу, схему садіння (a × b) або % виходу саджанців. Підбір районованих сортів здійснюйте за
+                        <a href="https://sops.gov.ua/derzavnij-reestr" target="_blank" rel="noopener noreferrer" class="text-navy-700 hover:text-navy-900 underline font-semibold">Державним реєстром сортів рослин України (УІЕСР) ↗</a>
+                        та <a href="https://sort.sops.gov.ua/search/search" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:text-emerald-900 underline font-semibold">ІДС «Сорт» (онлайн-пошук) ↗</a>.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
                     <button onclick="toggleCustomVarietyForm()" class="px-3 py-1.5 bg-navy-800 hover:bg-navy-700 text-gold-300 border border-gold-500/40 rounded-xl text-xs font-semibold transition">
                         ➕ Додати сорт
                     </button>
@@ -498,8 +583,13 @@
 
             <!-- Вбудована форма додавання власного сорту до Таблиці 2 -->
             <div id="customVarietyForm" class="hidden p-4 bg-navy-50/70 border-b border-navy-200 no-print">
-                <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-navy-950">Додавання індивідуального сорту до виробничої програми</h4>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-navy-950">Додавання індивідуального сорту до виробничої програми</h4>
+                        <a href="https://sort.sops.gov.ua/search/search" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg transition">
+                            🔎 Перевірити сорт у Держреєстрі (ІДС «Сорт») ↗
+                        </a>
+                    </div>
                     <button onclick="toggleCustomVarietyForm()" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">✕ Закрити</button>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 items-end text-xs">
@@ -555,6 +645,264 @@
             <div class="table-container overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
+                        <tr class="bg-navy-900 text-white text-[11px] uppercase tracking-wider">
+                            <th class="py-3 px-3 border-r border-navy-800">Сорт (строк достигання)</th>
+                            <th class="py-3 px-3 border-r border-navy-800">Сила росту / Підщепа</th>
+                            <th class="py-3 px-2 border-r border-navy-800 text-center">Площа, га</th>
+                            <th class="py-3 px-2 border-r border-navy-800 text-center">Схема, м</th>
+                            <th class="py-3 px-3 border-r border-navy-800 text-right">Рослин (N), шт.</th>
+                            <th class="py-3 px-3 border-r border-navy-800 text-right">Страх. фонд (+10%)</th>
+                            <th class="py-3 px-3 border-r border-navy-800 text-right bg-navy-800 text-gold-300">Саджанців, шт.</th>
+                            <th class="py-3 px-2 border-r border-navy-800 text-center">Вихід, % (K)</th>
+                            <th class="py-3 px-3 border-r border-navy-800 text-right bg-navy-800 text-gold-300">Підщеп, шт.</th>
+                            <th class="py-3 px-3 text-right">Живців (+15%), шт.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table2Body" class="divide-y divide-slate-200 text-xs">
+                        <!-- Генерується JS -->
+                    </tbody>
+                    <tfoot id="table2Foot" class="bg-navy-950 text-white font-bold text-xs">
+                        <!-- Генерується JS -->
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ТАБЛИЦЯ 3. ПЛОЩА ЧЕРГОВИХ ПОЛІВ, ШКІЛКИ СІЯНЦІВ, МАТОЧНИКІВ ТА НАСІННЯ -->
+        <!-- ===================================================================== -->
+        <section id="tabContent3" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 bg-gold-50/40 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-navy-950">Таблиця 3. Розрахунок площі чергових полів, шкілки сіянців, маточних насаджень та потреби в насінні</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Автоматичний перерахунок площ на основі потреби в підщепах та живцях із Таблиці 2</p>
+                </div>
+                <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-gold-300 no-print">
+                    <label for="seedSuitabilityInput" class="text-xs font-semibold text-navy-900">Господарська придатність насіння (Г<sub>факт</sub>), %:</label>
+                    <input type="number" id="seedSuitabilityInput" value="80" min="20" max="100" step="1" onchange="recalculateAll()" class="w-16 px-2 py-1 border border-slate-300 rounded-lg text-center font-bold text-navy-950 text-xs">
+                </div>
+            </div>
+
+            <div class="table-container overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
+                            <th class="py-3 px-4 border-r border-navy-800">Відділення / Культура / Підщепа</th>
+                            <th class="py-3 px-4 border-r border-navy-800 text-right">Кількість (потреба)</th>
+                            <th class="py-3 px-4 border-r border-navy-800">Схема садіння / Норматив виходу</th>
+                            <th class="py-3 px-4 border-r border-navy-800 text-right">Площа І поля, га</th>
+                            <th class="py-3 px-4 border-r border-navy-800 text-right">Площа ІІ поля, га</th>
+                            <th class="py-3 px-4 border-r border-navy-800 text-right bg-navy-800 text-gold-300">Площа маточн. / шкілки, га</th>
+                            <th class="py-3 px-4 text-right">Потреба в насінні / плодах</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table3Body" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                        <!-- Генерується JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ТАБЛИЦЯ 4. ОБ'ЄМ І ЧЕРГОВІСТЬ ОКУЛІРУВАНЬ -->
+        <!-- ===================================================================== -->
+        <section id="tabContent4" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 bg-gold-50/40">
+                <h3 class="text-base sm:text-lg font-bold text-navy-950">Таблиця 4. Об’єм і черговість окулірувань на І полі плодового розсадника</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Розподіл обсягів робіт за біологічними строками сокоруху культур (червень – вересень)</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 p-5">
+                <div class="lg:col-span-2 table-container overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
+                                <th class="py-3 px-3 border-r border-navy-800">Культура</th>
+                                <th class="py-3 px-3 border-r border-navy-800">Підщепи</th>
+                                <th class="py-3 px-3 border-r border-navy-800">Сорти</th>
+                                <th class="py-3 px-3 border-r border-navy-800 text-right text-gold-300">Об’єм, шт.</th>
+                                <th class="py-3 px-3">Черговість та строки</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table4Body" class="divide-y divide-slate-200 text-xs">
+                            <!-- Генерується JS -->
+                        </tbody>
+                        <tfoot id="table4Foot" class="bg-navy-950 text-white font-bold text-xs">
+                            <!-- Генерується JS -->
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between print-avoid-break">
+                    <div>
+                        <h4 class="text-sm font-bold text-navy-950 mb-1">Розподіл окулірувань за чергами</h4>
+                        <p class="text-xs text-slate-500 mb-3">Пікові навантаження на ланки окулірувальників (шт.)</p>
+                        <div class="relative h-64 w-full">
+                            <canvas id="buddingChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ТАБЛИЦЯ 5. ПОТРЕБА В ОБВ'ЯЗУВАЛЬНОМУ МАТЕРІАЛІ, ІНСТРУМЕНТІ ТА ІНВЕНТАРІ -->
+        <!-- ===================================================================== -->
+        <section id="tabContent5" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 bg-gold-50/40 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-navy-950">Таблиця 5. Потреба в обв’язувальному матеріалі, інструменті та інвентарі</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Розрахунок витрат плівки (ПЕ та каландрованої ПВХ) і оснащення ланок окулірувальників</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs no-print">
+                    <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-300">
+                        <span class="font-semibold text-slate-700">Ланок:</span>
+                        <input type="number" id="teamsCountInput" value="2" min="1" max="20" onchange="recalculateAll()" class="w-12 px-1 py-0.5 border border-slate-300 rounded text-center font-bold text-navy-950">
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-300">
+                        <span class="font-semibold text-slate-700">ПЕ (грн/кг):</span>
+                        <input type="number" id="pricePEInput" value="797" min="1" onchange="recalculateAll()" class="w-16 px-1 py-0.5 border border-slate-300 rounded text-center font-bold text-navy-950">
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-300">
+                        <span class="font-semibold text-slate-700">ПВХ (грн/кг):</span>
+                        <input type="number" id="pricePVCInput" value="1069" min="1" onchange="recalculateAll()" class="w-16 px-1 py-0.5 border border-slate-300 rounded text-center font-bold text-navy-950">
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-navy-900 text-white text-[11px] sm:text-xs uppercase tracking-wider">
+                            <th class="py-3 px-3 border-r border-navy-800 min-w-[175px]">Культура, строк, сорт</th>
+                            <th class="py-3 px-3 border-r border-navy-800 min-w-[135px]">Підщепа (сила росту)</th>
+                            <th class="py-3 px-2 border-r border-navy-800 text-center">Площа, га</th>
+                            <th class="py-3 px-2 border-r border-navy-800 text-center min-w-[110px]">Схема (a×b), м</th>
+                            <th class="py-3 px-3 border-r border-navy-800 text-right">Рослин (N), шт.</th>
+                            <th class="py-3 px-3 border-r border-navy-800 text-right">Страх. фонд (10%)</th>
+                            <th class="py-3 px-3 border-r border-navy-800 text-right bg-navy-800 text-gold-300">Потреба саджанців</th>
+                            <th class="py-3 px-2 border-r border-navy-800 text-center">Вихід, % (K)</th>
+                            <th class="py-3 px-3 border-r border-navy-800 text-right bg-navy-800 text-gold-300">Потреба підщеп</th>
+                            <th class="py-3 px-3 text-right">Живців (+15%), шт.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table2Body" class="divide-y divide-slate-200 text-xs"></tbody>
+                    <tfoot id="table2Foot" class="bg-navy-950 text-white font-bold text-xs sm:text-sm"></tfoot>
+                </table>
+            </div>
+
+            <div class="p-4 bg-gold-50/40 border-t border-slate-200 text-xs text-slate-700 space-y-1">
+                <p class="font-bold text-navy-950">Методичні пояснення та розрахункові формули:</p>
+                <p>• Кількість рослин на площу саду: <code class="bg-white px-1.5 py-0.5 rounded border border-gold-300 font-semibold text-navy-900">N = (10 000 / (a × b)) × Площа_га</code>; страховий фонд саду = <code class="bg-white px-1.5 py-0.5 rounded border border-gold-300 font-semibold text-navy-900">10% від N</code>.</p>
+                <p>• Коефіцієнт перерахунку підщеп: <code class="bg-white px-1.5 py-0.5 rounded border border-gold-300 font-semibold text-navy-900">K = 100 / Вихід_стандартних_саджанців_(%)</code>.</p>
+                <p>• Потреба в живцях: для зерняткових і кісточкових культур розраховано із виходу <strong>10 бруньок (вічок)</strong> з 1 живця, для горіха волоського — <strong>5 бруньок</strong> з 1 пагона, плюс <strong>15% страхового фонду</strong>.</p>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ТАБЛИЦЯ 3. РОЗРАХУНОК ПЛОЩІ ЧЕРГОВИХ ПОЛІВ, МАТОЧНИКІВ ТА НАСІННЯ -->
+        <!-- ===================================================================== -->
+        <section id="tabContent3" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gold-50/40">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-navy-950">Таблиця 3. Розрахунок площі чергових полів, маточників та потреби в насінні по відділеннях розсадника</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Потреба в матеріалі автоматично агрегується з Таблиці 2. Ви можете змінювати фактичну господарську придатність насіння (Г_факт).</p>
+                </div>
+                <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-gold-300 shadow-sm shrink-0">
+                    <label for="seedSuitabilityInput" class="text-xs font-bold text-navy-900">Госп. придатність насіння (Г<sub>факт</sub>), %:</label>
+                    <input type="number" id="seedSuitabilityInput" value="80" min="30" max="100" step="1" onchange="recalculateAll()" class="w-16 px-2 py-1 border border-gold-400 rounded-lg text-center text-sm font-bold text-navy-950 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="table-container overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
+                            <th class="py-3 px-4 border-r border-navy-800">Відділення / Культура / Тип підщепи</th>
+                            <th class="py-3 px-4 border-r border-navy-800 text-right">Потреба в матеріалі, шт.</th>
+                            <th class="py-3 px-4 border-r border-navy-800">Схема / Густота або норма виходу</th>
+                            <th class="py-3 px-4 border-r border-navy-800 text-right">Площа І поля, га</th>
+                            <th class="py-3 px-4 border-r border-navy-800 text-right">Площа ІІ поля, га</th>
+                            <th class="py-3 px-4 border-r border-navy-800 text-right">Площа маточника / шкілки / саду, га</th>
+                            <th class="py-3 px-4 text-right text-gold-300">Потреба в насінні (кг) / плодах (т)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table3Body" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ТАБЛИЦЯ 4. ОБ'ЄМ І ЧЕРГОВІСТЬ ОКУЛІРУВАНЬ -->
+        <!-- ===================================================================== -->
+        <section id="tabContent4" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 bg-gold-50/40">
+                <h3 class="text-base sm:text-lg font-bold text-navy-950">Таблиця 4. Виробничий план, об’єм і календарна черговість окулірувань на І полі розсадника</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Формується автоматично з урахуванням біологічних особливостей сокоруху культур та активних сортів Таблиці 2</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 p-5">
+                <div class="lg:col-span-2 table-container overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
+                                <th class="py-3 px-3 border-r border-navy-800">Культура</th>
+                                <th class="py-3 px-3 border-r border-navy-800">Підщепи</th>
+                                <th class="py-3 px-3 border-r border-navy-800">Сорти</th>
+                                <th class="py-3 px-3 border-r border-navy-800 text-right text-gold-300">Об’єм окулірувань, шт.</th>
+                                <th class="py-3 px-3">Черговість і календарний строк</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table4Body" class="divide-y divide-slate-200 text-xs"></tbody>
+                        <tfoot id="table4Foot" class="bg-navy-950 text-white font-bold text-xs"></tfoot>
+                    </table>
+                </div>
+
+                <!-- Діаграма навантаження по чергах -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between print-avoid-break">
+                    <div>
+                        <h4 class="text-sm font-bold text-navy-950 mb-1">Графік навантаження по чергах</h4>
+                        <p class="text-xs text-slate-500 mb-3">Розподіл кількості окулірувань за строками виконання (шт.)</p>
+                        <div class="relative h-64 w-full">
+                            <canvas id="buddingChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-white rounded-lg border border-gold-300/80 text-xs text-slate-700">
+                        <p class="font-bold text-navy-950 mb-1">Біологічний принцип черговості:</p>
+                        <p>Першими окулірують породи, у яких раніше припиняється активний сокорух і гірше відстає кора (вишня, черешня, алича), а останніми — персик та абрикос.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ТАБЛИЦЯ 5. ПОТРЕБА В ОБВ'ЯЗУВАЛЬНОМУ МАТЕРІАЛІ, ІНСТРУМЕНТІ ТА ІНВЕНТАРІ -->
+        <!-- ===================================================================== -->
+        <section id="tabContent5" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gold-50/40">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-navy-950">Таблиця 5. Розрахунок потреби в обв’язувальному матеріалі, інструменті та інвентарі</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Налаштуйте кількість окулірувальних ланок та актуальні ринкові ціни на плівку</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 no-print">
+                    <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs">
+                        <label for="teamsCountInput" class="font-bold text-navy-900">Ланок:</label>
+                        <input type="number" id="teamsCountInput" value="2" min="1" max="50" onchange="recalculateAll()" class="w-12 px-1 py-0.5 border border-slate-300 rounded text-center font-bold">
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs">
+                        <label for="pricePEInput" class="font-semibold text-slate-700">ПЕ (грн/кг):</label>
+                        <input type="number" id="pricePEInput" value="797" min="50" step="10" onchange="recalculateAll()" class="w-16 px-1 py-0.5 border border-slate-300 rounded text-center font-bold">
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs">
+                        <label for="pricePVCInput" class="font-semibold text-slate-700">ПВХ (грн/кг):</label>
+                        <input type="number" id="pricePVCInput" value="1069" min="50" step="10" onchange="recalculateAll()" class="w-16 px-1 py-0.5 border border-slate-300 rounded text-center font-bold">
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
                         <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
                             <th class="py-3 px-4 border-r border-navy-800">Найменування матеріалу / інструменту</th>
                             <th class="py-3 px-4 border-r border-navy-800">Норма витрати / оснащення</th>
@@ -563,9 +911,7 @@
                             <th class="py-3 px-4">Примітки та орієнтовна вартість</th>
                         </tr>
                     </thead>
-                    <tbody id="table5Body" class="divide-y divide-slate-200 text-xs sm:text-sm">
-                        <!-- Генерується JS -->
-                    </tbody>
+                    <tbody id="table5Body" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
                 </table>
             </div>
 
@@ -596,9 +942,7 @@
                                 <th class="py-3 px-4 text-right">У % від заг. площі</th>
                             </tr>
                         </thead>
-                        <tbody id="table6Body" class="divide-y divide-slate-200 text-xs sm:text-sm">
-                            <!-- Генерується JS -->
-                        </tbody>
+                        <tbody id="table6Body" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
                     </table>
                 </div>
 
@@ -630,13 +974,12 @@
         <section id="tabContent7" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="p-5 border-b border-slate-200 bg-gold-50/40">
                 <h3 class="text-base sm:text-lg font-bold text-navy-950">Аналітична візуалізація та агротехнічний календар робіт у розсаднику</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Порівняльний аналіз структури садивного матеріалу, календарна діаграма Ганта для окулірування та повний цикл агротехнічних строків</p>
+                <p class="text-xs text-slate-500 mt-0.5">Порівняльний аналіз структури садивного матеріалу, календарна діаграма Ганта для окулірування, 2D-схеми та річний графік робіт</p>
             </div>
 
             <div class="p-5 space-y-6">
                 <!-- Дві інтерактивні діаграми -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Графік 1: Структура саджанців за культурами -->
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 print-avoid-break">
                         <h4 class="text-sm font-bold text-navy-950 mb-1">Структура потреби в саджанцях і підщепах по культурах</h4>
                         <p class="text-xs text-slate-500 mb-3">Зіставлення виходу саджанців із необхідною кількістю підщеп (шт.)</p>
@@ -645,7 +988,6 @@
                         </div>
                     </div>
 
-                    <!-- Графік 2: Діаграма Ганта (Календарні строки окулірувань) -->
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 print-avoid-break">
                         <h4 class="text-sm font-bold text-navy-950 mb-1">Діаграма Ганта: Календарні вікна окулірування (червень – вересень)</h4>
                         <p class="text-xs text-slate-500 mb-3">Терміни проведення робіт відповідно до активного сокоруху підщеп</p>
@@ -657,7 +999,6 @@
 
                 <!-- ІНТЕРАКТИВНА 2D-СХЕМА САДІННЯ САДУ ТА СІВОЗМІНА РОЗСАДНИКА -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Блок 1: Інтерактивна 2D-схема садіння саду -->
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between print-avoid-break">
                         <div>
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
@@ -665,20 +1006,15 @@
                                     <h4 class="text-sm font-bold text-navy-950">🌳 Інтерактивна схема садіння кварталу саду</h4>
                                     <p class="text-xs text-slate-500">Візуалізація ширини міжрядь (a), відстані в ряду (b) та крон дерев</p>
                                 </div>
-                                <select id="schemeVarietySelect" onchange="renderOrchardScheme()" class="px-2.5 py-1.5 bg-white border border-gold-400 rounded-lg text-xs font-semibold text-navy-950 focus:outline-none">
-                                    <!-- Заповнюється динамічно з Таблиці 2 -->
-                                </select>
+                                <select id="schemeVarietySelect" onchange="renderOrchardScheme()" class="px-2.5 py-1.5 bg-white border border-gold-400 rounded-lg text-xs font-semibold text-navy-950 focus:outline-none"></select>
                             </div>
                             <div class="bg-white border border-slate-300 rounded-xl overflow-hidden shadow-inner">
                                 <canvas id="orchardSchemeCanvas" class="w-full h-60 block"></canvas>
                             </div>
                         </div>
-                        <div id="orchardSchemeStats" class="mt-3 grid grid-cols-3 gap-2 text-center bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
-                            <!-- Статистика площі живлення -->
-                        </div>
+                        <div id="orchardSchemeStats" class="mt-3 grid grid-cols-3 gap-2 text-center bg-white p-2.5 rounded-lg border border-slate-200 text-xs"></div>
                     </div>
 
-                    <!-- Блок 2: Схема І поля розсадника та ротація 5-пільної сівозміни -->
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between space-y-4 print-avoid-break">
                         <div>
                             <h4 class="text-sm font-bold text-navy-950 mb-1">🌱 Схема розміщення підщеп на І полі розсадника</h4>
@@ -690,7 +1026,7 @@
 
                         <div>
                             <h4 class="text-sm font-bold text-navy-950 mb-1">🔄 Ротація 5-пільної сівозміни відділення формування</h4>
-                            <p class="text-xs text-slate-500 mb-2">Площа 1 поля: <strong id="rotationFieldAreaLabel" class="text-navy-900">0,9704 га</strong> (загалом 5 полів)</p>
+                            <p class="text-xs text-slate-500 mb-2">Площа 1 поля: <strong id="rotationFieldAreaLabel" class="text-navy-900">0,0000 га</strong> (загалом 5 полів)</p>
                             <div class="overflow-x-auto border border-slate-200 rounded-lg bg-white">
                                 <table class="w-full text-[11px] text-center border-collapse">
                                     <thead>
@@ -736,7 +1072,7 @@
                     </div>
                 </div>
 
-                <!-- Інтерактивний річний агротехнічний календар розсадника -->
+                <!-- Річний агротехнічний календар розсадника -->
                 <div class="border border-slate-200 rounded-xl overflow-hidden">
                     <div class="bg-navy-900 text-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider flex items-center justify-between">
                         <span>🗓️ Річний календарний графік технологічних операцій у плодовому розсаднику</span>
@@ -836,7 +1172,15 @@
     <footer class="bg-navy-950 text-slate-400 py-5 px-4 mt-8 border-t-2 border-gold-500/70 no-print">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
             <p>© 2026 <strong class="text-gold-400">БНАУ — Агробіотехнологічний факультет</strong> • Кафедра генетики, селекції і насінництва сільськогосподарських культур.</p>
-            <p>Навчальний вебзастосунок <strong class="text-white">АгроРозсадник Pro</strong></p>
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="https://sops.gov.ua/derzavnij-reestr" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 underline font-medium">
+                    Державний реєстр сортів рослин України (УІЕСР) ↗
+                </a>
+                <a href="https://sort.sops.gov.ua/search/search" target="_blank" rel="noopener noreferrer" class="text-blue-300 hover:text-blue-200 underline font-medium">
+                    ІДС «Сорт» ↗
+                </a>
+                <span>Навчальний вебзастосунок <strong class="text-white">АгроРозсадник Pro</strong></span>
+            </div>
         </div>
     </footer>
 
@@ -859,50 +1203,39 @@
         ];
 
         // 2. ЕТАЛОННА БАЗА СОРТО-ПІДЩЕПНИХ КОМБІНАЦІЙ (Таблиця 2 з методички)
-        // Кожен об'єкт містить групу для Табл. 3 (fieldGroup) та чергу для Табл. 4 (buddingQueue)
         const INITIAL_VARIETIES = [
-            // Яблуня
             { id: 'v1', culture: 'Яблуня', ripening: 'літні', cultivar: 'Папіровка', vigor: 'Середньоросла / Карликова (М 9)', area: 1, rowSpacing: 3.5, plantSpacing: 1.0, outputPct: 85, fieldGroup: 'apple_dwarf', budsPerScion: 10, queue: 'IV черга (10–22 серпня)', queueCode: 'IV' },
             { id: 'v2', culture: 'Яблуня', ripening: 'літні', cultivar: 'Женева Ерлі', vigor: 'Середньоросла / Карликова (М 9)', area: 1, rowSpacing: 3.5, plantSpacing: 1.0, outputPct: 85, fieldGroup: 'apple_dwarf', budsPerScion: 10, queue: 'IV черга (10–22 серпня)', queueCode: 'IV' },
             { id: 'v3', culture: 'Яблуня', ripening: 'осінні', cultivar: 'Слава переможцям', vigor: 'Сильноросла / Середньоросла (ММ 106)', area: 1, rowSpacing: 4.5, plantSpacing: 2.0, outputPct: 80, fieldGroup: 'apple_semi', budsPerScion: 10, queue: 'IV черга (10–22 серпня)', queueCode: 'IV' },
             { id: 'v4', culture: 'Яблуня', ripening: 'осінні', cultivar: 'Гала Маст', vigor: 'Середньоросла / Карликова (М 9)', area: 1, rowSpacing: 3.5, plantSpacing: 1.0, outputPct: 85, fieldGroup: 'apple_dwarf', budsPerScion: 10, queue: 'IV черга (10–22 серпня)', queueCode: 'IV' },
             { id: 'v5', culture: 'Яблуня', ripening: 'зимові', cultivar: 'Голден Делішес', vigor: 'Середньоросла / Карликова (М 9)', area: 1, rowSpacing: 3.5, plantSpacing: 1.0, outputPct: 85, fieldGroup: 'apple_dwarf', budsPerScion: 10, queue: 'V черга (18–30 серпня)', queueCode: 'V' },
             { id: 'v6', culture: 'Яблуня', ripening: 'зимові', cultivar: 'Ренет Симиренка', vigor: 'Сильноросла / Середньоросла (54-118)', area: 1, rowSpacing: 4.5, plantSpacing: 2.0, outputPct: 80, fieldGroup: 'apple_semi', budsPerScion: 10, queue: 'V черга (18–30 серпня)', queueCode: 'V' },
-            // Груша
             { id: 'v7', culture: 'Груша', ripening: 'літні', cultivar: 'Улюблена Клаппа', vigor: 'Сильноросла / Середньоросла (Айва ВА-29)', area: 1, rowSpacing: 4.0, plantSpacing: 1.5, outputPct: 75, fieldGroup: 'pear_clonal', budsPerScion: 10, queue: 'ІІІ черга (1–12 серпня)', queueCode: 'III' },
             { id: 'v8', culture: 'Груша', ripening: 'осінні', cultivar: 'Конференція', vigor: 'Середньоросла / Середньоросла (Айва ВА-29)', area: 1, rowSpacing: 4.0, plantSpacing: 1.5, outputPct: 80, fieldGroup: 'pear_clonal', budsPerScion: 10, queue: 'ІІІ черга (1–12 серпня)', queueCode: 'III' },
             { id: 'v9', culture: 'Груша', ripening: 'зимові', cultivar: 'Ноябрська (Ксенія)', vigor: 'Середньоросла / Середньоросла (Айва ВА-29)', area: 1, rowSpacing: 4.0, plantSpacing: 1.5, outputPct: 80, fieldGroup: 'pear_clonal', budsPerScion: 10, queue: 'ІІІ черга (1–12 серпня)', queueCode: 'III' },
             { id: 'v10', culture: 'Груша', ripening: 'зимові', cultivar: 'Бере Арданпон', vigor: 'Сильноросла / Сильноросла (Груша лісова)', area: 1, rowSpacing: 5.0, plantSpacing: 3.0, outputPct: 75, fieldGroup: 'pear_seedling', budsPerScion: 10, queue: 'ІІІ черга (1–12 серпня)', queueCode: 'III' },
-            // Айва
             { id: 'v11', culture: 'Айва', ripening: 'осінні', cultivar: 'Студентка', vigor: 'Слаборосла / Середньоросла (Айва ВА-29)', area: 1, rowSpacing: 4.5, plantSpacing: 2.5, outputPct: 80, fieldGroup: 'quince_clonal', budsPerScion: 10, queue: 'ІІІ черга (5–15 серпня)', queueCode: 'III' },
-            // Черешня
             { id: 'v12', culture: 'Черешня', ripening: 'ранні', cultivar: 'Валерій Чкалов', vigor: 'Сильноросла / Напівкарликова (ВСЛ-2)', area: 1, rowSpacing: 4.5, plantSpacing: 2.5, outputPct: 75, fieldGroup: 'cherry_clonal', budsPerScion: 10, queue: 'І черга (18–28 липня)', queueCode: 'I' },
             { id: 'v13', culture: 'Черешня', ripening: 'середні', cultivar: 'Дрогана жовта', vigor: 'Сильноросла / Сильноросла (сіянці)', area: 1, rowSpacing: 5.0, plantSpacing: 3.0, outputPct: 70, fieldGroup: 'cherry_seedling', budsPerScion: 10, queue: 'І черга (18–28 липня)', queueCode: 'I' },
             { id: 'v14', culture: 'Черешня', ripening: 'пізні', cultivar: 'Регіна', vigor: 'Середньоросла / Карликова (Гізела 5)', area: 1, rowSpacing: 4.0, plantSpacing: 2.0, outputPct: 75, fieldGroup: 'cherry_clonal', budsPerScion: 10, queue: 'І черга (18–28 липня)', queueCode: 'I' },
-            // Вишня
             { id: 'v15', culture: 'Вишня', ripening: 'середні', cultivar: 'Зустріч', vigor: 'Слаборосла / Напівкарликова (ВСЛ-2)', area: 1, rowSpacing: 4.0, plantSpacing: 2.0, outputPct: 75, fieldGroup: 'cherry_clonal', budsPerScion: 10, queue: 'І черга (15–25 липня)', queueCode: 'I' },
             { id: 'v16', culture: 'Вишня', ripening: 'пізні', cultivar: 'Шалунья', vigor: 'Середньоросла / Напівкарликова (ВСЛ-2)', area: 1, rowSpacing: 4.5, plantSpacing: 2.5, outputPct: 75, fieldGroup: 'cherry_clonal', budsPerScion: 10, queue: 'І черга (15–25 липня)', queueCode: 'I' },
-            // Слива та алича
             { id: 'v17', culture: 'Слива та алича', ripening: 'ранні (алича)', cultivar: 'Кубанська комета', vigor: 'Середньоросла / Напівкарликова (Вавіт)', area: 1, rowSpacing: 4.0, plantSpacing: 2.0, outputPct: 80, fieldGroup: 'stone_clonal', budsPerScion: 10, queue: 'ІІ черга (25 липня – 5 серпня)', queueCode: 'II' },
             { id: 'v18', culture: 'Слива та алича', ripening: 'пізні (слива)', cultivar: 'Стенлей', vigor: 'Середньоросла / Сильноросла (Алича)', area: 1, rowSpacing: 4.5, plantSpacing: 2.5, outputPct: 80, fieldGroup: 'stone_seedling', budsPerScion: 10, queue: 'ІІ черга (28 липня – 8 серпня)', queueCode: 'II' },
-            // Персик
             { id: 'v19', culture: 'Персик', ripening: 'ранні', cultivar: 'Редхейвен', vigor: 'Середньоросла / Напівкарликова (Вавіт / GF 677)', area: 1, rowSpacing: 4.0, plantSpacing: 2.0, outputPct: 75, fieldGroup: 'stone_clonal', budsPerScion: 10, queue: 'VI черга (28 серпня – 8 вересня)', queueCode: 'VI' },
             { id: 'v20', culture: 'Персик', ripening: 'середні', cultivar: 'Кардинал', vigor: 'Середньоросла / Сильноросла (Алича)', area: 1, rowSpacing: 4.5, plantSpacing: 2.5, outputPct: 75, fieldGroup: 'stone_seedling', budsPerScion: 10, queue: 'VI черга (28 серпня – 8 вересня)', queueCode: 'VI' },
-            // Абрикос
             { id: 'v21', culture: 'Абрикос', ripening: 'ранні', cultivar: 'Цунамі', vigor: 'Середньоросла / Напівкарликова (Вавіт)', area: 1, rowSpacing: 4.0, plantSpacing: 2.0, outputPct: 70, fieldGroup: 'stone_clonal', budsPerScion: 10, queue: 'VI черга (25 серпня – 5 вересня)', queueCode: 'VI' },
             { id: 'v22', culture: 'Абрикос', ripening: 'середні', cultivar: 'Червонощокий', vigor: 'Сильноросла / Сильноросла (Жерделя / Алича)', area: 1, rowSpacing: 4.5, plantSpacing: 2.5, outputPct: 70, fieldGroup: 'stone_seedling', budsPerScion: 10, queue: 'VI черга (25 серпня – 5 вересня)', queueCode: 'VI' },
-            // Горіх волоський
             { id: 'v23', culture: 'Горіх волоський', ripening: 'середньоранні', cultivar: 'Чандлер, Песчанський', vigor: 'Середньоросла / Сильноросла (Сіянці горіха)', area: 1, rowSpacing: 8.0, plantSpacing: 6.0, outputPct: 60, fieldGroup: 'walnut_seedling', budsPerScion: 5, queue: 'Спеціальний строк (15–30 червня — дудкою)', queueCode: 'SPEC' },
             { id: 'v24', culture: 'Горіх волоський', ripening: 'середні', cultivar: 'Буковинський 1, Придністровський', vigor: 'Сильноросла / Сильноросла (Сіянці горіха)', area: 1, rowSpacing: 10.0, plantSpacing: 8.0, outputPct: 60, fieldGroup: 'walnut_seedling', budsPerScion: 5, queue: 'Спеціальний строк (15–30 червня — дудкою)', queueCode: 'SPEC' }
         ];
 
-        // Стан застосунку
         let appState = {
-            mode: 'calculator', // 'calculator' або 'trainer'
-            farmType: 'multi',  // 'multi' або 'mono'
+            mode: 'calculator',
+            farmType: 'multi',
             varieties: JSON.parse(JSON.stringify(INITIAL_VARIETIES)),
             computed: {},
-            trainerAnswers: {}, // Зберігає введені студентом відповіді
+            trainerAnswers: {},
             conclusionsEditedManually: false
         };
 
@@ -913,19 +1246,15 @@
         let cultureCompChartInstance = null;
         let ganttBuddingChartInstance = null;
 
-        // Ініціалізація при завантаженні
         window.addEventListener('DOMContentLoaded', () => {
-            // Встановлення поточної дати та дати через 14 днів
             const today = new Date();
             const due = new Date();
             due.setDate(today.getDate() + 14);
             document.getElementById('issueDate').value = today.toISOString().split('T')[0];
             document.getElementById('dueDate').value = due.toISOString().split('T')[0];
 
-            // Відновлення автозбереженого стану (якщо є)
             loadFromLocalStorage();
 
-            // Автозбереження при зміні полів картки завдання
             ['studentName', 'studentGroup', 'regionName', 'teacherName', 'issueDate', 'dueDate'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.addEventListener('input', saveToLocalStorage);
@@ -935,13 +1264,21 @@
             recalculateAll();
         });
 
-        // Адаптивне перемальовування 2D-схем при зміні розміру екрана
         window.addEventListener('resize', () => {
             renderOrchardScheme();
             renderNurseryFieldScheme();
         });
 
-        // Функція сповіщень (замість alert)
+        window.addEventListener('beforeprint', () => {
+            syncConclusionsPrint();
+            renderOrchardScheme();
+            renderNurseryFieldScheme();
+            if (buddingChartInstance) buddingChartInstance.resize();
+            if (territoryChartInstance) territoryChartInstance.resize();
+            if (cultureCompChartInstance) cultureCompChartInstance.resize();
+            if (ganttBuddingChartInstance) ganttBuddingChartInstance.resize();
+        });
+
         function showToast(text, icon = '✅') {
             const toast = document.getElementById('toastMessage');
             document.getElementById('toastText').textContent = text;
@@ -953,7 +1290,6 @@
             }, 3500);
         }
 
-        // Перемикання вкладок
         function switchTab(tabIndex) {
             for (let i = 1; i <= 7; i++) {
                 const btn = document.getElementById(`tabBtn${i}`);
@@ -967,7 +1303,6 @@
                     content.classList.add('hidden');
                 }
             }
-            // Оновлення графіків при відкритті відповідних вкладок
             if (tabIndex === 4 && buddingChartInstance) buddingChartInstance.resize();
             if (tabIndex === 6 && territoryChartInstance) territoryChartInstance.resize();
             if (tabIndex === 7) {
@@ -978,7 +1313,6 @@
             }
         }
 
-        // Перемикання режимів (Калькулятор / Тренажер)
         function setMode(newMode) {
             appState.mode = newMode;
             const btnCalc = document.getElementById('btnModeCalc');
@@ -1000,7 +1334,6 @@
             recalculateAll();
         }
 
-        // Перемикання типу господарства (Багатопорідне / Монопородне)
         function handleFarmTypeChange() {
             const type = document.getElementById('farmTypeSelect').value;
             appState.farmType = type;
@@ -1018,7 +1351,6 @@
             }
         }
 
-        // Застосування налаштувань монопородного саду
         function applyMonoCulture() {
             const selectedCulture = document.getElementById('monoCultureSelect').value;
             const totalArea = parseFloat(document.getElementById('monoTotalArea').value) || 1;
@@ -1031,7 +1363,6 @@
             recalculateAll();
         }
 
-        // Завантаження еталонного прикладу за методичкою
         function loadReferenceExample(notify = true) {
             document.getElementById('farmTypeSelect').value = 'multi';
             appState.farmType = 'multi';
@@ -1048,7 +1379,6 @@
             if (notify) showToast('Завантажено еталонний розрахунок за методичними вказівками', '📋');
         }
 
-        // Генератор випадкового варіанту завдання
         function generateRandomVariant() {
             const isMono = Math.random() > 0.5;
             if (isMono) {
@@ -1058,7 +1388,7 @@
                 document.getElementById('multiSummaryBox').classList.add('hidden');
                 const cultures = ['Яблуня', 'Груша', 'Черешня', 'Вишня', 'Слива та алича', 'Персик', 'Абрикос', 'Горіх волоський'];
                 const randCult = cultures[Math.floor(Math.random() * cultures.length)];
-                const randArea = Math.floor(Math.random() * 15) + 4; // від 4 до 18 га
+                const randArea = Math.floor(Math.random() * 15) + 4;
                 document.getElementById('monoCultureSelect').value = randCult;
                 document.getElementById('monoTotalArea').value = randArea;
                 applyMonoCulture();
@@ -1070,7 +1400,6 @@
                 document.getElementById('multiSummaryBox').classList.remove('hidden');
                 appState.varieties = JSON.parse(JSON.stringify(INITIAL_VARIETIES));
                 appState.varieties.forEach(v => {
-                    // Випадково залишаємо ~60% сортів з площею від 0.5 до 3.0 га
                     v.area = Math.random() > 0.4 ? +(Math.floor(Math.random() * 6 + 1) * 0.5).toFixed(1) : 0;
                 });
                 recalculateAll();
@@ -1083,7 +1412,6 @@
             recalculateAll();
         }
 
-        // Форматування чисел
         function fmtInt(num) {
             return Math.round(num).toLocaleString('uk-UA');
         }
@@ -1092,7 +1420,7 @@
         }
 
         // =====================================================================
-        // РЕНДЕРИНГ ТАБЛИЦІ 1 (ДОВІДНИК ПІДЩЕП)
+        // ТАБЛИЦЯ 1 (ДОВІДНИК ПІДЩЕП)
         // =====================================================================
         function renderTable1() {
             const tbody = document.getElementById('table1Body');
@@ -1182,7 +1510,6 @@
                 return;
             }
 
-            // Визначення групи поля, виходу саджанців та черги окулірування за культурою
             const configMap = {
                 'Яблуня': { fgC: 'apple_dwarf', fgS: 'apple_semi', out: 85, buds: 10, q: ripening.includes('зим') ? 'V черга (18–30 серпня)' : 'IV черга (10–22 серпня)', qc: ripening.includes('зим') ? 'V' : 'IV', rC: 'Карликова (М 9)', rS: 'Середньоросла (54-118)' },
                 'Груша': { fgC: 'pear_clonal', fgS: 'pear_seedling', out: 80, buds: 10, q: 'ІІІ черга (1–12 серпня)', qc: 'III', rC: 'Середньоросла (Айва ВА-29)', rS: 'Сильноросла (Груша лісова)' },
@@ -1213,7 +1540,6 @@
                 queueCode: cfg.qc
             };
 
-            // Вставляємо поруч із цією ж культурою
             const lastIdx = appState.varieties.map(v => v.culture).lastIndexOf(culture);
             if (lastIdx >= 0) {
                 appState.varieties.splice(lastIdx + 1, 0, newItem);
@@ -1249,12 +1575,12 @@
             return `<input type="number" step="${step}" value="${savedVal}" 
                 data-trainer-key="${key}" data-expected="${expectedValue}" data-tolerance="${tolerance}"
                 title="Підказка: ${hintText}"
-                oninput="appState.trainerAnswers['${key}'] = this.value"
+                oninput="appState.trainerAnswers['${key}'] = this.value; saveToLocalStorage();"
                 class="trainer-input" placeholder="?">`;
         }
 
         // =====================================================================
-        // ТАБЛИЦЯ 2. РОЗРАХУНОК ПОТРЕБИ В САДЖАНЦЯХ, ПІДЩЕПАХ ТА ЖИВЦЯХ
+        // ТАБЛИЦЯ 2
         // =====================================================================
         function calculateAndRenderTable2() {
             const tbody = document.getElementById('table2Body');
@@ -1310,7 +1636,6 @@
                 totalScionsIns += scionsIns;
                 totalScionsAll += scionsTotal;
 
-                // У монопородному режимі приховуємо культури з нульовою площею
                 if (appState.farmType === 'mono' && area === 0) return;
 
                 if (v.culture !== currentCulture) {
@@ -1397,9 +1722,7 @@
             };
 
             const summaryOrchard = document.getElementById('summaryOrchardArea');
-            if (summaryOrchard) {
-                summaryOrchard.textContent = `${fmtDec(totalArea, 2)} га`;
-            }
+            if (summaryOrchard) summaryOrchard.textContent = `${fmtDec(totalArea, 2)} га`;
             const kpiOrchard = document.getElementById('kpiOrchardArea');
             const kpiSeed = document.getElementById('kpiSeedlings');
             const kpiRoot = document.getElementById('kpiRootstocks');
@@ -1409,7 +1732,7 @@
         }
 
         // =====================================================================
-        // ТАБЛИЦЯ 3. РОЗРАХУНОК ПЛОЩІ ЧЕРГОВИХ ПОЛІВ, МАТОЧНИКІВ ТА НАСІННЯ
+        // ТАБЛИЦЯ 3
         // =====================================================================
         function calculateAndRenderTable3() {
             const tbody = document.getElementById('table3Body');
@@ -1418,7 +1741,6 @@
             const gFact = parseFloat(document.getElementById('seedSuitabilityInput')?.value) || 80;
             const scaleFactor = 80 / gFact;
 
-            // Агрегуємо потребу в підщепах по групах із Таблиці 2
             const groupTotals = {
                 apple_dwarf: 0,
                 apple_semi: 0,
@@ -1438,7 +1760,6 @@
                 }
             });
 
-            // Конфігурація рядків Розділу 1 (Чергові поля) згідно з методичними вказівками
             const fieldRows = [
                 { id: 'f1', label: 'Яблуня: карликові (М 9)', qty: groupTotals.apple_dwarf, scheme: '0,9×0,25 м (44 444 шт./га)', density: 44444, motherYield: 220000, motherType: 'маточник' },
                 { id: 'f2', label: 'Яблуня: середньорослі (ММ 106, 54-118)', qty: groupTotals.apple_semi, scheme: '0,9×0,30 м (37 037 шт./га)', density: 37037, motherYield: 200000, motherType: 'маточник' },
@@ -1474,6 +1795,35 @@
                 if (r.motherType === 'маточник') {
                     clonalMotherAreaSum = +(clonalMotherAreaSum + auxArea).toFixed(4);
                 }
+
+                html += `
+                    <tr class="hover:bg-slate-50 ${r.qty === 0 ? 'text-slate-400' : ''}">
+                        <td class="py-2 px-4 border-r border-slate-200 font-medium">${r.label}</td>
+                        <td class="py-2 px-4 border-r border-slate-200 text-right">${fmtInt(r.qty)} шт.</td>
+                        <td class="py-2 px-4 border-r border-slate-200 text-slate-600 text-xs">${r.scheme}</td>
+                        <td class="py-2 px-4 border-r border-slate-200 text-right font-semibold">
+                            ${r.qty > 0 ? renderTrainerOrValue(`t3_f1_${r.id}`, area1, fmtDec(area1, 4), 'Підщепи / Густота висадки', 0.0005, '0.0001') : '0,0000'}
+                        </td>
+                        <td class="py-2 px-4 border-r border-slate-200 text-right font-semibold">${fmtDec(area2, 4)}</td>
+                        <td class="py-2 px-4 border-r border-slate-200 text-right text-navy-900 font-medium">
+                            ${fmtDec(auxArea, 4)} <span class="text-[10px] text-slate-500">(${r.motherType})</span>
+                        </td>
+                        <td class="py-2 px-4 text-right text-slate-400">—</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                <tr class="bg-navy-100/70 font-bold text-navy-950 border-t border-navy-300">
+                    <td class="py-2.5 px-4 border-r border-slate-200">Разом по чергових полях</td>
+                    <td class="py-2.5 px-4 border-r border-slate-200 text-right">${fmtInt(totalFieldQty)} шт.</td>
+                    <td class="py-2.5 px-4 border-r border-slate-200 text-center">—</td>
+                    <td class="py-2.5 px-4 border-r border-slate-200 text-right text-navy-900">${fmtDec(totalField1Area, 4)}</td>
+                    <td class="py-2.5 px-4 border-r border-slate-200 text-right text-navy-900">${fmtDec(totalField2Area, 4)}</td>
+                    <td class="py-2.5 px-4 border-r border-slate-200 text-center">—</td>
+                    <td class="py-2.5 px-4 text-center">—</td>
+                </tr>
+            `;
 
             // Розділ 2. Шкілка сіянців та потреба в насінні (розраховується напряму з фактичної потреби насіннєвих підщеп Таблиці 2)
             const seedlingNurseryRows = [
@@ -1531,7 +1881,7 @@
                 </tr>
             `;
 
-            // Розділ 3. Маточні насадження розсадника (прямий розрахунок від фактичних обсягів)
+            // Розділ 3. Маточні насадження розсадника
             const scionsNeeded = appState.computed.table2?.totalScionsAll || 0;
             const clonalMotherQty = groupTotals.apple_dwarf + groupTotals.apple_semi + groupTotals.pear_clonal + groupTotals.quince_clonal + groupTotals.cherry_clonal + groupTotals.stone_clonal;
             const clonalMotherArea = clonalMotherAreaSum;
@@ -1602,7 +1952,7 @@
         }
 
         // =====================================================================
-        // ТАБЛИЦЯ 4. ОБ'ЄМ І ЧЕРГОВІСТЬ ОКУЛІРУВАНЬ (ПРЯМА АГРЕГАЦІЯ З ТАБЛ. 2)
+        // ТАБЛИЦЯ 4
         // =====================================================================
         function calculateAndRenderTable4() {
             const tbody = document.getElementById('table4Body');
@@ -1630,7 +1980,6 @@
                 'VI черга': 0
             };
 
-            // Динамічно групуємо активні сорти з Таблиці 2 за культурою та чергою окулірування
             const groupedMap = new Map();
             appState.varieties.forEach(v => {
                 const vol = v.calc?.rootstocks || 0;
@@ -1653,7 +2002,6 @@
                     });
                 }
                 const entry = groupedMap.get(key);
-                // Витягуємо назву підщепи з дужок або повний текст
                 const matchParen = v.vigor.match(/\(([^)]+)\)/);
                 entry.rootstocksSet.add(matchParen ? matchParen[1] : v.vigor);
                 entry.cultivars.push(v.cultivar);
@@ -1700,7 +2048,6 @@
 
             appState.computed.table4 = { totalBudding, rows };
 
-            // Оновлення стовпчастої діаграми Chart.js
             const canvas = document.getElementById('buddingChart');
             if (canvas && typeof Chart !== 'undefined') {
                 if (buddingChartInstance) buddingChartInstance.destroy();
@@ -1718,9 +2065,7 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false }
-                        },
+                        plugins: { legend: { display: false } },
                         scales: {
                             y: { beginAtZero: true, ticks: { font: { size: 10 } } },
                             x: { ticks: { font: { size: 10 } } }
@@ -1731,7 +2076,7 @@
         }
 
         // =====================================================================
-        // ТАБЛИЦЯ 5. ПОТРЕБА В ОБВ'ЯЗУВАЛЬНОМУ МАТЕРІАЛІ, ІНСТРУМЕНТІ ТА ІНВЕНТАРІ
+        // ТАБЛИЦЯ 5
         // =====================================================================
         function calculateAndRenderTable5() {
             const tbody = document.getElementById('table5Body');
@@ -1838,7 +2183,7 @@
         }
 
         // =====================================================================
-        // ТАБЛИЦЯ 6. БАЛАНС ТЕРИТОРІЇ ПЛОДОВОГО РОЗСАДНИКА
+        // ТАБЛИЦЯ 6
         // =====================================================================
         function calculateAndRenderTable6() {
             const tbody = document.getElementById('table6Body');
@@ -1951,13 +2296,9 @@
             `;
 
             const summaryNursery = document.getElementById('summaryNurseryArea');
-            if (summaryNursery) {
-                summaryNursery.textContent = `${fmtDec(totalNurseryTerritory, 4)} га`;
-            }
+            if (summaryNursery) summaryNursery.textContent = `${fmtDec(totalNurseryTerritory, 4)} га`;
             const kpiNursery = document.getElementById('kpiNurseryArea');
-            if (kpiNursery) {
-                kpiNursery.textContent = `${fmtDec(totalNurseryTerritory, 4)} га`;
-            }
+            if (kpiNursery) kpiNursery.textContent = `${fmtDec(totalNurseryTerritory, 4)} га`;
 
             appState.computed.table6 = {
                 nurseryRotationArea,
@@ -1969,6 +2310,225 @@
                 yardArea,
                 auxiliaryArea,
                 totalNurseryTerritory
+            };
+
+            // Оновлення кругової діаграми балансу території
+            const canvas = document.getElementById('territoryChart');
+            if (canvas && typeof Chart !== 'undefined') {
+                if (territoryChartInstance) territoryChartInstance.destroy();
+                territoryChartInstance = new Chart(canvas.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Відділення формування', 'Шкілка сіянців', 'Маточні насадження', 'Дороги (6%)', 'Лісосмуги (8%)', 'Госп. двір (6%)'],
+                        datasets: [{
+                            data: [formationRotationArea, nurseryRotationArea, motherTotalArea, roadsArea, shelterbeltsArea, yardArea],
+                            backgroundColor: ['#1e3a8a', '#2563eb', '#059669', '#94a3b8', '#10b981', '#f59e0b'],
+                            borderWidth: 1.5,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 12 } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // =====================================================================
+        // ВІЗУАЛІЗАЦІЯ ДЛЯ ВКЛАДКИ 7 (ПОРІВНЯННЯ КУЛЬТУР ТА ДІАГРАМА ГАНТА)
+        // =====================================================================
+        function renderAnalyticsCharts() {
+            if (typeof Chart === 'undefined') return;
+
+            // 1. Порівняльна діаграма по культурах
+            const cultureMap = {};
+            appState.varieties.forEach(v => {
+                if (v.area <= 0) return;
+                if (!cultureMap[v.culture]) {
+                    cultureMap[v.culture] = { seedlings: 0, rootstocks: 0 };
+                }
+                cultureMap[v.culture].seedlings += v.calc?.seedlingsTotal || 0;
+                cultureMap[v.culture].rootstocks += v.calc?.rootstocks || 0;
+            });
+
+            const compCanvas = document.getElementById('cultureComparisonChart');
+            if (compCanvas) {
+                if (cultureCompChartInstance) cultureCompChartInstance.destroy();
+                const labels = Object.keys(cultureMap);
+                cultureCompChartInstance = new Chart(compCanvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'Потреба саджанців (+10%), шт.',
+                                data: labels.map(k => cultureMap[k].seedlings),
+                                backgroundColor: '#1e3a8a',
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Потреба підщеп, шт.',
+                                data: labels.map(k => cultureMap[k].rootstocks),
+                                backgroundColor: '#f59e0b',
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+                            x: { ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            // 2. Діаграма Ганта (календарні вікна окулірування, дні від 1 червня)
+            const ganttCanvas = document.getElementById('ganttBuddingChart');
+            if (ganttCanvas) {
+                if (ganttBuddingChartInstance) ganttBuddingChartInstance.destroy();
+                ganttBuddingChartInstance = new Chart(ganttCanvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: [
+                            'Горіх (дудкою)',
+                            'І черга (Вишня, черешня)',
+                            'ІІ черга (Слива, алича)',
+                            'ІІІ черга (Груша, айва)',
+                            'IV черга (Яблуня літ./ос.)',
+                            'V черга (Яблуня зим.)',
+                            'VI черга (Персик, абрикос)'
+                        ],
+                        datasets: [{
+                            label: 'Період окулірування',
+                            data: [
+                                [15, 30],   // 15–30 червня
+                                [45, 58],   // 15–28 липня
+                                [55, 69],   // 25 липня – 8 серпня
+                                [62, 76],   // 1–15 серпня
+                                [71, 83],   // 10–22 серпня
+                                [79, 91],   // 18–30 серпня
+                                [86, 100]   // 25 серпня – 8 вересня
+                            ],
+                            backgroundColor: ['#b45309', '#1e3a8a', '#2563eb', '#d97706', '#0f172a', '#3b82f6', '#f59e0b'],
+                            borderRadius: 6,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const months = ['15–30 черв.', '15–28 лип.', '25 лип. – 8 серп.', '1–15 серп.', '10–22 серп.', '18–30 серп.', '25 серп. – 8 вер.'];
+                                        return ` Строк: ${months[ctx.dataIndex] || ''}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                min: 10,
+                                max: 105,
+                                ticks: {
+                                    font: { size: 10 },
+                                    callback: (val) => {
+                                        if (val === 15) return '15 черв.';
+                                        if (val === 31) return '1 лип.';
+                                        if (val === 46) return '15 лип.';
+                                        if (val === 62) return '1 серп.';
+                                        if (val === 77) return '15 серп.';
+                                        if (val === 93) return '1 вер.';
+                                        return '';
+                                    }
+                                }
+                            },
+                            y: { ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // =====================================================================
+        // ПЕРЕВІРКА ВІДПОВІДЕЙ У РЕЖИМІ ТРЕНАЖЕРА
+        // =====================================================================
+        function checkTrainerAnswers() {
+            const inputs = document.querySelectorAll('.trainer-input');
+            if (inputs.length === 0) {
+                showToast('Немає активних полів для перевірки', 'ℹ️');
+                return;
+            }
+            let correctCount = 0;
+            inputs.forEach(inp => {
+                const expected = parseFloat(inp.dataset.expected);
+                const tol = parseFloat(inp.dataset.tolerance) || 1;
+                const val = parseFloat(inp.value);
+                inp.classList.remove('trainer-correct', 'trainer-wrong');
+                if (!isNaN(val) && Math.abs(val - expected) <= tol) {
+                    inp.classList.add('trainer-correct');
+                    correctCount++;
+                } else {
+                    inp.classList.add('trainer-wrong');
+                }
+            });
+            const pct = Math.round((correctCount / inputs.length) * 100);
+            const badge = document.getElementById('trainerScoreBadge');
+            if (badge) {
+                badge.textContent = `Результат: ${correctCount}/${inputs.length} (${pct}%)`;
+                badge.classList.remove('hidden');
+            }
+            showToast(`Перевірено! Правильних відповідей: ${correctCount} із ${inputs.length} (${pct}%)`, pct >= 80 ? '🏆' : '📝');
+        }
+
+        function fillTrainerHints() {
+            const inputs = document.querySelectorAll('.trainer-input');
+            inputs.forEach(inp => {
+                inp.value = inp.dataset.expected;
+                appState.trainerAnswers[inp.dataset.trainerKey] = inp.dataset.expected;
+                inp.classList.remove('trainer-wrong');
+                inp.classList.add('trainer-correct');
+            });
+            showToast('Підставлено еталонні розрахункові значення', '💡');
+        }
+
+        // =====================================================================
+        // ЗБЕРЕЖЕННЯ ТА ВІДКРИТТЯ ФАЙЛУ ПРОЄКТУ (.JSON)
+        // =====================================================================
+        function saveProjectJSON() {
+            const payload = {
+                version: '2.0',
+                savedAt: new Date().toISOString(),
+                card: {
+                    studentName: document.getElementById('studentName')?.value || '',
+                    studentGroup: document.getElementById('studentGroup')?.value || '',
+                    regionName: document.getElementById('regionName')?.value || '',
+                    teacherName: document.getElementById('teacherName')?.value || '',
+                    issueDate: document.getElementById('issueDate')?.value || '',
+                    dueDate: document.getElementById('dueDate')?.value || '',
+                    farmType: appState.farmType,
+                    monoCulture: document.getElementById('monoCultureSelect')?.value || 'Яблуня',
+                    monoTotalArea: document.getElementById('monoTotalArea')?.value || 10
+                },
+                settings: {
+                    seedSuitability: document.getElementById('seedSuitabilityInput')?.value || 80,
+                    teamsCount: document.getElementById('teamsCountInput')?.value || 2,
+                    pricePE: document.getElementById('pricePEInput')?.value || 797,
+                    pricePVC: document.getElementById('pricePVCInput')?.value || 1069
+                },
+                varieties: appState.varieties.map(({ calc, ...rest }) => rest),
+                trainerAnswers: appState.trainerAnswers
             };
 
             const student = (payload.card.studentName || 'Студент').trim().replace(/\s+/g, '_');
@@ -2014,16 +2574,8 @@
                         if (data.settings.pricePE) document.getElementById('pricePEInput').value = data.settings.pricePE;
                         if (data.settings.pricePVC) document.getElementById('pricePVCInput').value = data.settings.pricePVC;
                     }
-                    if (Array.isArray(data.varieties)) {
-                        data.varieties.forEach(savedV => {
-                            const target = appState.varieties.find(item => item.id === savedV.id);
-                            if (target) {
-                                target.area = savedV.area;
-                                target.rowSpacing = savedV.rowSpacing;
-                                target.plantSpacing = savedV.plantSpacing;
-                                target.outputPct = savedV.outputPct;
-                            }
-                        });
+                    if (Array.isArray(data.varieties) && data.varieties.length > 0) {
+                        appState.varieties = data.varieties;
                     }
                     if (data.trainerAnswers) {
                         appState.trainerAnswers = data.trainerAnswers;
@@ -2050,7 +2602,7 @@
             const t5 = appState.computed.table5 || {};
             const t6 = appState.computed.table6 || {};
 
-            let csv = '\uFEFF'; // BOM для коректного відображення кирилиці в Excel
+            let csv = '\uFEFF';
             csv += `Практична робота з розсадництва плодових культур (БНАУ)\n`;
             csv += `Студент:;${student};Група:;${group}\n\n`;
 
@@ -2130,9 +2682,7 @@
                     trainerAnswers: appState.trainerAnswers
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            } catch (e) {
-                // Ігноруємо помилки квоти або приватного режиму браузера
-            }
+            } catch (e) {}
         }
 
         function loadFromLocalStorage() {
@@ -2170,9 +2720,7 @@
                 if (data.trainerAnswers) {
                     appState.trainerAnswers = data.trainerAnswers;
                 }
-            } catch (e) {
-                // Якщо дані пошкоджені — працюємо зі стандартними
-            }
+            } catch (e) {}
         }
 
         // =====================================================================
@@ -2216,7 +2764,6 @@
                 `;
             }
 
-            // Адаптація розмірів canvas під контейнер
             const rect = canvas.getBoundingClientRect();
             const width = rect.width > 0 ? rect.width : 520;
             const height = rect.height > 0 ? rect.height : 240;
@@ -2226,11 +2773,9 @@
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, width, height);
 
-            // Фон ґрунту
             ctx.fillStyle = '#f8fafc';
             ctx.fillRect(0, 0, width, height);
 
-            // Масштаб (пікселів на 1 метр)
             const scale = Math.min((width - 90) / (a * 3.2), (height - 65) / (b * 4.2));
             const startX = 55;
             const startY = 36;
@@ -2238,15 +2783,12 @@
             const cols = Math.max(3, Math.floor((width - 80) / (a * scale)));
             const rows = Math.max(3, Math.floor((height - 55) / (b * scale)));
 
-            // Малювання осьових ліній рядів та міжрядь
             for (let c = 0; c < cols; c++) {
                 const x = startX + c * a * scale;
-                // Смуга міжряддя (залуження)
                 if (c < cols - 1) {
                     ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
                     ctx.fillRect(x + (b * scale * 0.25), startY - 12, (a * scale) - (b * scale * 0.5), (rows - 1) * b * scale + 24);
                 }
-                // Вісь ряду
                 ctx.strokeStyle = '#cbd5e1';
                 ctx.setLineDash([4, 4]);
                 ctx.beginPath();
@@ -2256,20 +2798,17 @@
                 ctx.setLineDash([]);
             }
 
-            // Малювання дерев (крона + штамб)
             const crownRadius = Math.max(6, Math.min(a, b) * scale * 0.36);
             for (let c = 0; c < cols; c++) {
                 for (let r = 0; r < rows; r++) {
                     const x = startX + c * a * scale;
                     const y = startY + r * b * scale;
 
-                    // Тінь крони
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
                     ctx.beginPath();
                     ctx.arc(x + 2, y + 2, crownRadius, 0, Math.PI * 2);
                     ctx.fill();
 
-                    // Крона дерева
                     ctx.fillStyle = v.vigor.includes('Карликова') ? '#16a34a' : (v.vigor.includes('Сильноросла') ? '#15803d' : '#22c55e');
                     ctx.beginPath();
                     ctx.arc(x, y, crownRadius, 0, Math.PI * 2);
@@ -2278,7 +2817,6 @@
                     ctx.lineWidth = 1.2;
                     ctx.stroke();
 
-                    // Штамб (центр)
                     ctx.fillStyle = '#78350f';
                     ctx.beginPath();
                     ctx.arc(x, y, 2.5, 0, Math.PI * 2);
@@ -2286,7 +2824,6 @@
                 }
             }
 
-            // Розмірна лінія ширини міжряддя (a) зверху
             if (cols >= 2) {
                 const x1 = startX;
                 const x2 = startX + a * scale;
@@ -2304,7 +2841,6 @@
                 ctx.fillText(`a = ${a} м`, (x1 + x2) / 2, yLine - 4);
             }
 
-            // Розмірна лінія відстані у ряду (b) зліва
             if (rows >= 2) {
                 const xLine = 24;
                 const y1 = startY;
@@ -2342,7 +2878,6 @@
             ctx.fillStyle = '#fffbeb';
             ctx.fillRect(0, 0, width, height);
 
-            // Малюємо 3 рядки підщеп (міжряддя 0,9 м)
             const rowYs = [32, 68, 104];
             rowYs.forEach((y, idx) => {
                 ctx.strokeStyle = '#d97706';
@@ -2357,7 +2892,6 @@
                     ctx.beginPath();
                     ctx.arc(x, y, 4, 0, Math.PI * 2);
                     ctx.fill();
-                    // Місце окулірування (золота точка)
                     ctx.fillStyle = '#f59e0b';
                     ctx.beginPath();
                     ctx.arc(x + 2, y - 2, 1.8, 0, Math.PI * 2);
@@ -2408,7 +2942,7 @@
             }
         }
 
-        function printReportLandscape() {
+        function printReportPortrait() {
             syncConclusionsPrint();
             renderOrchardScheme();
             renderNurseryFieldScheme();
