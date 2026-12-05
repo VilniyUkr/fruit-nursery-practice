@@ -209,6 +209,19 @@
                 margin: 8px auto !important;
             }
         }
+
+        :focus-visible {
+            outline: 3px solid #d97706;
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -291,7 +304,7 @@
     </header>
 
     <!-- СПЛИВАЮЧЕ СПОВІЩЕННЯ (TOAST) -->
-    <div id="toastMessage" class="hidden fixed bottom-5 right-5 z-50 bg-navy-950 text-white px-4 py-3 rounded-xl shadow-2xl border border-gold-500/50 flex items-center gap-2.5 text-sm font-medium no-print">
+    <div id="toastMessage" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 bg-navy-950 text-white px-4 py-3 rounded-xl shadow-2xl border border-gold-500/50 flex items-center gap-2.5 text-sm font-medium no-print">
         <span id="toastIcon">✅</span>
         <span id="toastText">Повідомлення</span>
     </div>
@@ -964,6 +977,40 @@
             { id: 'v24', culture: 'Горіх волоський', ripening: 'середні', cultivar: 'Буковинський 1, Придністровський', vigor: 'Сильноросла / Сильноросла (Сіянці горіха)', area: 1, rowSpacing: 10.0, plantSpacing: 8.0, outputPct: 60, fieldGroup: 'walnut_seedling', budsPerScion: 5, queue: 'Спеціальний строк (15–30 червня — дудкою)', queueCode: 'SPEC' }
         ];
 
+        // Допоміжні функції: безпечний HTML, числа, дати та завантаження файлів.
+        const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[ch]);
+
+        const clampNumber = (value, min, max, fallback) => {
+            const number = Number(value);
+            return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+        };
+
+        const localDateISO = (date = new Date()) => {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        };
+
+        const csvCell = (value) => {
+            const text = String(value ?? '');
+            return `"${text.replace(/"/g, '""')}"`;
+        };
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
         // Стан застосунку
         let appState = {
             mode: 'calculator', // 'calculator' або 'trainer'
@@ -984,8 +1031,8 @@
             const today = new Date();
             const due = new Date();
             due.setDate(today.getDate() + 14);
-            document.getElementById('issueDate').value = today.toISOString().split('T')[0];
-            document.getElementById('dueDate').value = due.toISOString().split('T')[0];
+            document.getElementById('issueDate').value = localDateISO(today);
+            document.getElementById('dueDate').value = localDateISO(due);
 
             renderTable1();
             recalculateAll();
@@ -1221,7 +1268,7 @@
             if (appState.mode === 'calculator') {
                 return formattedDisplay;
             }
-            const savedVal = appState.trainerAnswers[key] !== undefined ? appState.trainerAnswers[key] : '';
+            const savedVal = appState.trainerAnswers[key] !== undefined ? escapeHTML(appState.trainerAnswers[key]) : '';
             return `<input type="number" step="${step}" value="${savedVal}" 
                 data-trainer-key="${key}" data-expected="${expectedValue}" data-tolerance="${tolerance}"
                 title="Підказка: ${hintText}"
@@ -2004,28 +2051,33 @@
         // ЕКСПОРТ У CSV (ДЛЯ EXCEL)
         // =====================================================================
         function exportToCSV() {
-            const student = document.getElementById('studentName').value || 'Студент';
-            const group = document.getElementById('studentGroup').value || 'Група';
-            let csv = '\uFEFF'; // BOM для коректного відображення кирилиці в Excel
-            csv += `Практична робота з розсадництва плодових культур\n`;
-            csv += `Студент:;${student};Група:;${group}\n\n`;
+            const student = document.getElementById('studentName').value.trim() || 'Студент';
+            const group = document.getElementById('studentGroup').value.trim() || 'Група';
+            const rows = [
+                ['Практична робота з розсадництва плодових культур'],
+                ['Студент:', student, 'Група:', group],
+                [],
+                ['ТАБЛИЦЯ 2. РОЗРАХУНОК ПОТРЕБИ В САДЖАНЦЯХ, ПІДЩЕПАХ ТА ЖИВЦЯХ'],
+                ['Культура', 'Сорт', 'Підщепа', 'Площа саду (га)', 'Схема (м)', 'Рослин (шт.)',
+                 'Страховий фонд (шт.)', 'Загальна потреба саджанців (шт.)', 'Вихід (%)',
+                 'Потреба в підщепах (шт.)', 'Потреба в живцях (шт.)']
+            ];
 
-            csv += `ТАБЛИЦЯ 2. РОЗРАХУНОК ПОТРЕБИ В САДЖАНЦЯХ, ПІДЩЕПАХ ТА ЖИВЦЯХ\n`;
-            csv += `Культура;Сорт;Підщепа;Площа саду (га);Схема (м);Рослин (шт.);Страх. фонд (шт.);Загальна потреба саджанців (шт.);Вихід (%);Потреба в підщепах (шт.);Потреба в живцях (шт.)\n`;
-
-            appState.varieties.forEach(v => {
-                if (v.area > 0) {
-                    const c = v.calc;
-                    csv += `${v.culture};${v.cultivar};"${v.vigor}";${v.area};"${v.rowSpacing}x${v.plantSpacing}";${c.plantsTotal};${c.insurance};${c.seedlingsTotal};${v.outputPct};${c.rootstocks};${c.scionsTotal}\n`;
-                }
+            appState.varieties.filter(v => Number(v.area) > 0).forEach(v => {
+                const c = v.calc || {};
+                rows.push([
+                    v.culture, v.cultivar, v.vigor, v.area,
+                    `${v.rowSpacing} × ${v.plantSpacing}`,
+                    c.plantsTotal ?? 0, c.insurance ?? 0, c.seedlingsTotal ?? 0,
+                    v.outputPct, c.rootstocks ?? 0, c.scionsTotal ?? 0
+                ]);
             });
 
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `Розрахунок_розсадника_${student.replace(/\s+/g, '_')}.csv`;
-            link.click();
-            showToast('Файл CSV успішно завантажено для відкриття в Excel!', '📊');
+            const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(';')).join('\r\n');
+            const safeStudent = student.replace(/[^\\p{L}\\p{N}_-]+/gu, '_').slice(0, 60) || 'Студент';
+            downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }),
+                `Розрахунок_розсадника_${safeStudent}.csv`);
+            showToast('Файл CSV підготовлено для відкриття в Excel', '📊');
         }
 
         // =====================================================================
@@ -2063,70 +2115,100 @@
             };
 
             const student = (payload.card.studentName || 'Студент').trim().replace(/\s+/g, '_');
+            const safeStudent = student.replace(/[^\\p{L}\\p{N}_-]+/gu, '_').slice(0, 60) || 'Студент';
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `Практична_Розсадник_${student}.json`;
-            link.click();
+            downloadBlob(blob, `Практична_Розсадник_${safeStudent}.json`);
             showToast('Файл роботи (.json) збережено! Ви зможете продовжити роботу пізніше.', '💾');
         }
 
         function loadProjectJSON(event) {
-            const file = event.target.files?.[0];
+            const input = event.target;
+            const file = input.files?.[0];
             if (!file) return;
+
+            // Обмеження розміру та базова перевірка формату до обробки.
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Файл завеликий. Максимальний розмір — 2 МБ.', '⚠️');
+                input.value = '';
+                return;
+            }
+            if (!/\\.json$/i.test(file.name)) {
+                showToast('Оберіть файл із розширенням .json', '⚠️');
+                input.value = '';
+                return;
+            }
+
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = () => {
                 try {
-                    const data = JSON.parse(e.target.result);
-                    if (data.card) {
-                        document.getElementById('studentName').value = data.card.studentName || '';
-                        document.getElementById('studentGroup').value = data.card.studentGroup || '';
-                        document.getElementById('regionName').value = data.card.regionName || '';
-                        document.getElementById('teacherName').value = data.card.teacherName || '';
-                        if (data.card.issueDate) document.getElementById('issueDate').value = data.card.issueDate;
-                        if (data.card.dueDate) document.getElementById('dueDate').value = data.card.dueDate;
-                        if (data.card.farmType) {
-                            document.getElementById('farmTypeSelect').value = data.card.farmType;
-                            appState.farmType = data.card.farmType;
-                            if (data.card.farmType === 'mono') {
-                                document.getElementById('monoCultureControls').classList.remove('hidden');
-                                document.getElementById('multiSummaryBox').classList.add('hidden');
-                                if (data.card.monoCulture) document.getElementById('monoCultureSelect').value = data.card.monoCulture;
-                                if (data.card.monoTotalArea) document.getElementById('monoTotalArea').value = data.card.monoTotalArea;
-                            } else {
-                                document.getElementById('monoCultureControls').classList.add('hidden');
-                                document.getElementById('multiSummaryBox').classList.remove('hidden');
-                            }
-                        }
+                    const data = JSON.parse(String(reader.result || ''));
+                    if (!data || typeof data !== 'object' || !Array.isArray(data.varieties)) {
+                        throw new Error('Некоректна структура файлу');
                     }
-                    if (data.settings) {
-                        if (data.settings.seedSuitability) document.getElementById('seedSuitabilityInput').value = data.settings.seedSuitability;
-                        if (data.settings.teamsCount) document.getElementById('teamsCountInput').value = data.settings.teamsCount;
-                        if (data.settings.pricePE) document.getElementById('pricePEInput').value = data.settings.pricePE;
-                        if (data.settings.pricePVC) document.getElementById('pricePVCInput').value = data.settings.pricePVC;
-                    }
-                    if (Array.isArray(data.varieties)) {
-                        data.varieties.forEach(savedV => {
-                            const target = appState.varieties.find(item => item.id === savedV.id);
-                            if (target) {
-                                target.area = savedV.area;
-                                target.rowSpacing = savedV.rowSpacing;
-                                target.plantSpacing = savedV.plantSpacing;
-                                target.outputPct = savedV.outputPct;
+
+                    const card = data.card && typeof data.card === 'object' ? data.card : {};
+                    const settings = data.settings && typeof data.settings === 'object' ? data.settings : {};
+                    const setValue = (id, value) => {
+                        const element = document.getElementById(id);
+                        if (element && value !== undefined && value !== null) element.value = String(value);
+                    };
+
+                    setValue('studentName', card.studentName ?? '');
+                    setValue('studentGroup', card.studentGroup ?? '');
+                    setValue('regionName', card.regionName ?? '');
+                    setValue('teacherName', card.teacherName ?? '');
+                    if (card.issueDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(card.issueDate)) setValue('issueDate', card.issueDate);
+                    if (card.dueDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(card.dueDate)) setValue('dueDate', card.dueDate);
+
+                    const farmType = card.farmType === 'mono' ? 'mono' : 'multi';
+                    appState.farmType = farmType;
+                    setValue('farmTypeSelect', farmType);
+                    document.getElementById('monoCultureControls').classList.toggle('hidden', farmType !== 'mono');
+                    document.getElementById('multiSummaryBox').classList.toggle('hidden', farmType === 'mono');
+
+                    const allowedCultures = [...document.getElementById('monoCultureSelect').options].map(o => o.value);
+                    if (allowedCultures.includes(card.monoCulture)) setValue('monoCultureSelect', card.monoCulture);
+                    setValue('monoTotalArea', clampNumber(card.monoTotalArea, 0.5, 500, 10));
+
+                    setValue('seedSuitabilityInput', clampNumber(settings.seedSuitability, 30, 100, 80));
+                    setValue('teamsCountInput', clampNumber(settings.teamsCount, 1, 20, 2));
+                    setValue('pricePEInput', clampNumber(settings.pricePE, 100, 5000, 797));
+                    setValue('pricePVCInput', clampNumber(settings.pricePVC, 100, 5000, 1069));
+
+                    const savedById = new Map(data.varieties.filter(v => v && typeof v.id === 'string').map(v => [v.id, v]));
+                    appState.varieties = JSON.parse(JSON.stringify(INITIAL_VARIETIES));
+                    appState.varieties.forEach(target => {
+                        const saved = savedById.get(target.id);
+                        if (!saved) return;
+                        target.area = clampNumber(saved.area, 0, 500, target.area);
+                        target.rowSpacing = clampNumber(saved.rowSpacing, 0.5, 20, target.rowSpacing);
+                        target.plantSpacing = clampNumber(saved.plantSpacing, 0.2, 20, target.plantSpacing);
+                        target.outputPct = clampNumber(saved.outputPct, 10, 100, target.outputPct);
+                    });
+
+                    const validTrainerAnswers = {};
+                    if (data.trainerAnswers && typeof data.trainerAnswers === 'object') {
+                        Object.entries(data.trainerAnswers).forEach(([key, value]) => {
+                            if (/^t[1-6]_[a-z0-9_]+$/i.test(key) && String(value).length <= 32) {
+                                validTrainerAnswers[key] = String(value).replace(/[^0-9.,+-]/g, '');
                             }
                         });
                     }
-                    if (data.trainerAnswers) {
-                        appState.trainerAnswers = data.trainerAnswers;
-                    }
+                    appState.trainerAnswers = validTrainerAnswers;
                     recalculateAll();
-                    showToast('Роботу успішно завантажено з файлу!', '📂');
-                } catch (err) {
-                    showToast('Помилка читання файлу. Перевірте формат .json', '⚠️');
+                    showToast('Роботу успішно завантажено', '📂');
+                } catch (error) {
+                    console.error('Помилка імпорту файлу:', error);
+                    showToast('Не вдалося прочитати файл. Перевірте його структуру та формат JSON.', '⚠️');
+                } finally {
+                    input.value = '';
                 }
-                event.target.value = '';
             };
-            reader.readAsText(file);
+            reader.onerror = () => {
+                showToast('Помилка читання файлу з пристрою.', '⚠️');
+                input.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
         }
 
         // =====================================================================
