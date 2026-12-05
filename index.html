@@ -104,7 +104,7 @@
         /* Стилі для друку / збереження у PDF */
         @media print {
             @page {
-                size: A4 landscape;
+                size: 297mm 210mm;
                 margin: 10mm 12mm;
             }
             * {
@@ -112,11 +112,13 @@
                 print-color-adjust: exact !important;
             }
             html, body {
-                width: 100% !important;
+                width: 273mm !important;
+                max-width: 100% !important;
                 height: auto !important;
                 background-color: #ffffff !important;
                 font-size: 9pt !important;
                 overflow: visible !important;
+                transform: none !important;
             }
             .no-print {
                 display: none !important;
@@ -136,7 +138,7 @@
                 overflow: visible !important;
                 page-break-inside: auto !important;
                 break-inside: auto !important;
-                margin-bottom: 16px !important;
+                margin-bottom: 14px !important;
                 box-shadow: none !important;
                 border: 1px solid #94a3b8 !important;
                 border-radius: 6px !important;
@@ -186,14 +188,25 @@
                 appearance: none !important;
                 -webkit-appearance: none !important;
             }
+            textarea {
+                display: none !important;
+            }
+            .print-conclusions-box {
+                display: block !important;
+                white-space: pre-line !important;
+                font-size: 9pt !important;
+                line-height: 1.45 !important;
+                color: #0f172a !important;
+                background: #ffffff !important;
+            }
             /* Адаптація сітки для графіків у Табл. 4 і 6 при друці */
             .grid {
                 display: block !important;
             }
             canvas {
-                max-width: 450px !important;
-                max-height: 240px !important;
-                margin: 10px auto !important;
+                max-width: 480px !important;
+                max-height: 230px !important;
+                margin: 8px auto !important;
             }
         }
     </style>
@@ -249,7 +262,7 @@
                         <button onclick="exportToCSV()" title="Завантажити розрахунки у форматі CSV для Excel" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-lg text-xs font-medium border border-slate-700 transition flex items-center gap-1">
                             <span>📊 CSV</span>
                         </button>
-                        <button onclick="window.print()" title="Роздрукувати або зберегти звіт у PDF" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-lg text-xs font-medium border border-slate-700 transition flex items-center gap-1">
+                        <button onclick="printReportLandscape()" title="Роздрукувати або зберегти звіт у PDF (альбомна орієнтація)" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-lg text-xs font-medium border border-slate-700 transition flex items-center gap-1">
                             <span>🖨️ PDF</span>
                         </button>
                     </div>
@@ -849,7 +862,8 @@
             </div>
             <div class="p-5">
                 <p class="text-xs text-slate-500 mb-2 no-print">Текст висновків формується автоматично на основі ваших розрахунків у Таблицях 2–6. Ви можете доповнити або відредагувати його перед збереженням у PDF:</p>
-                <textarea id="conclusionsTextarea" rows="4" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 leading-relaxed focus:bg-white focus:border-navy-800 focus:outline-none"></textarea>
+                <textarea id="conclusionsTextarea" rows="4" oninput="syncConclusionsPrint()" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 leading-relaxed focus:bg-white focus:border-navy-800 focus:outline-none"></textarea>
+                <div id="conclusionsPrintBox" class="hidden print-conclusions-box"></div>
             </div>
         </section>
 
@@ -2471,7 +2485,23 @@
                 `Площа І та ІІ чергових полів формування саджанців становить по ${fmtDec(t3.totalField1Area, 4)} га кожне. За фактичної господарської придатності насіння Г_факт = ${gFact}% для проведення окулірування в обсязі ${fmtInt(t4.totalBudding)} шт. (у І–VI календарні черги) необхідно заготовити ${fmtInt(pvcKg)} кг каландрованої ПВХ-плівки. Відповідно до нормативів ВНТП-АПК-09.06 загальна площа плодового розсадника (з урахуванням 4-пільної та 5-пільної сівозмін, 80% продуктивної та 20% допоміжної площ) становить ${fmtDec(totalNurseryArea, 4)} га.`;
 
             textarea.value = text;
+            syncConclusionsPrint();
             if (notify) showToast('Висновки оновлено відповідно до поточних розрахунків!', '📝');
+        }
+
+        function syncConclusionsPrint() {
+            const textarea = document.getElementById('conclusionsTextarea');
+            const printBox = document.getElementById('conclusionsPrintBox');
+            if (textarea && printBox) {
+                printBox.textContent = textarea.value;
+            }
+        }
+
+        function printReportLandscape() {
+            syncConclusionsPrint();
+            renderOrchardScheme();
+            renderNurseryFieldScheme();
+            window.print();
         }
     </script>
 </body>
